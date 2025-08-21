@@ -8,9 +8,11 @@ import lombok.Setter;
 import org.hibernate.annotations.Type;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.UUID;
+// import java.util.Objects;
 
 @Getter
 @Setter
@@ -20,21 +22,22 @@ import java.util.Objects;
 public class Lab {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue
+    private UUID id;
 
-    @Column(unique = true, nullable = false, length = 255)
+    @Column(nullable = false, length = 255)
     private String title;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false)
     private boolean isTeam;
 
     @Type(JsonBinaryType.class)
     @Column(nullable = false, columnDefinition = "json")
-    private Map<String, Objects> environment;
+    private Map<String, Object> environment;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
@@ -42,21 +45,21 @@ public class Lab {
     @JoinColumn(name = "owner_id", nullable = false)
     private User user;
 
-
-    @OneToMany(mappedBy = "Lab")
+    @OneToMany(mappedBy = "labs")
     private List<History> histories;
 
-    @OneToMany(mappedBy = "Lab")
+    @OneToMany(mappedBy = "lab")
     private List<LabTeamMember> LabTeamMembers;
 
-    @OneToOne(mappedBy = "lab", cascade = CascadeType.ALL)
-    private Collection collection;
+    @OneToMany(mappedBy = "lab", cascade = CascadeType.ALL)
+    private List<Collection> collections;
 
-    public void setCollection(Collection collection) {
-        this.collection = collection;
-        if (collection != null) {
-            collection.setLab(this);
+    public void addCollection(Collection collection) {
+        if (collections == null) {
+            collections = new ArrayList<>();
         }
+        collections.add(collection);
+        collection.setLab(this);
     }
 
 }

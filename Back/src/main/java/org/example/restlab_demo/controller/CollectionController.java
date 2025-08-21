@@ -6,6 +6,7 @@ import org.example.restlab_demo.service.CollectionService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/collections")
@@ -14,7 +15,7 @@ public class CollectionController {
     private final CollectionService collectionService;
 
     @GetMapping("/{id}")
-    public Collection getCollection(@PathVariable Long id) {
+    public Collection getCollection(@PathVariable UUID id) {
         return collectionService.getCollection(id);
     }
 
@@ -29,12 +30,12 @@ public class CollectionController {
     }
 
     @PutMapping("/{id}")
-    public Collection updateCollection(@PathVariable Long id, @RequestBody Collection collection) {
+    public Collection updateCollection(@PathVariable UUID id, @RequestBody Collection collection) {
         return collectionService.updateCollection(id, collection);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteCollection(@PathVariable Long id) {
+    public void deleteCollection(@PathVariable UUID id) {
         collectionService.deleteCollection(id);
     }
 }

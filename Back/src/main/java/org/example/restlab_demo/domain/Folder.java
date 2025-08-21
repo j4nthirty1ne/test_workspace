@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Setter
 @Getter
@@ -16,8 +17,8 @@ import java.util.List;
 public class Folder {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private UUID id;
 
     @Column(nullable = false, unique = true,  length = 200)
     private String title;
@@ -33,7 +34,7 @@ public class Folder {
 
     // Relationship
     @ManyToOne
-    @JoinColumn(name = "parent_folder_id", nullable = false)
+    @JoinColumn(name = "parent_folder_id", nullable = true)
     private Folder parentFolder;
 
     @OneToMany(mappedBy = "parentFolder", cascade = CascadeType.ALL)

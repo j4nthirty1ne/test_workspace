@@ -4,6 +4,7 @@ import org.example.restlab_demo.domain.Lab;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public interface LabService {
@@ -15,9 +16,9 @@ public interface LabService {
     Lab createLab(Lab lab);
 
     // Deletes a lab by its ID
-    void deleteLab(Long id);
+    void deleteLab(UUID id);
 
     // Updates lab by its ID
-    Lab updateLab(Long id, Lab lab);
+    Lab updateLab(UUID id, Lab lab);
 
 }

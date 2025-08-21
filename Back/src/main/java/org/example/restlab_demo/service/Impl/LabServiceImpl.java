@@ -4,16 +4,19 @@ import lombok.RequiredArgsConstructor;
 import org.example.restlab_demo.domain.Collection;
 import org.example.restlab_demo.domain.Lab;
 import org.example.restlab_demo.repository.LabRepository;
+import org.example.restlab_demo.repository.UserRepository;
 import org.example.restlab_demo.service.LabService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class LabServiceImpl implements LabService {
 
     private final LabRepository labRepository;
+    private final UserRepository userRepository;
 
     @Override
     public List<Lab> getAllLabs() {
@@ -24,27 +27,35 @@ public class LabServiceImpl implements LabService {
         if (lab.getTitle() == null || lab.getTitle().isEmpty()) {
             throw new IllegalArgumentException("Lab title cannot be empty");
         }
-        if (lab.getId() != null && labRepository.existsById(lab.getId())) {
-            throw new IllegalArgumentException("Lab with this ID already exists");
+        if (lab.getUser() == null || lab.getUser().getId() == null) {
+            throw new IllegalArgumentException("Lab must have a valid user");
         }
-        // Auto-generate collection for the lab
+        if (lab.getEnvironment() == null || lab.getEnvironment().isEmpty()) {
+            throw new IllegalArgumentException("Lab environment cannot be empty");
+        }
+        // Fetch managed User entity
+        var managedUser = userRepository.findById(lab.getUser().getId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        lab.setUser(managedUser);
+        lab.setCreatedAt(java.time.LocalDateTime.now());
+        lab.setUpdatedAt(java.time.LocalDateTime.now());
+        Lab savedLab = labRepository.save(lab);
         Collection collection = new Collection();
-        collection.setLab(lab);
-        collection.setTitle(lab.getTitle() + " Collection");
-        collection.setDescription("Auto-generated collection for lab " + lab.getTitle());
+        collection.setLab(savedLab);
+        collection.setTitle(savedLab.getTitle() + " Collection " + savedLab.getId());
+        collection.setDescription("Auto-generated collection for lab " + savedLab.getTitle());
         collection.setCreatedAt(java.time.LocalDateTime.now());
         collection.setUpdatedAt(java.time.LocalDateTime.now());
         collection.setDeleted(false);
-        lab.setCollection(collection);
-        lab.setCreatedAt(java.time.LocalDateTime.now());
-        lab.setUpdatedAt(java.time.LocalDateTime.now());
-        return labRepository.save(lab);
+        savedLab.addCollection(collection);
+        labRepository.save(savedLab);
+        return savedLab;
     }
 
 
     @Override
-    public void deleteLab(Long id) {
-        if (id == null || !labRepository.existsById(id)) {
+    public void deleteLab(UUID id) {
+    if (id == null || !labRepository.existsById(id)) {
             throw new IllegalArgumentException("Lab with this ID does not exist");
         }
         labRepository.deleteById(id);
@@ -52,8 +63,15 @@ public class LabServiceImpl implements LabService {
     }
 
     @Override
-    public Lab updateLab(Long id, Lab lab) {
-    // Implement update logic if needed
-    return null;
+    public Lab updateLab(UUID id, Lab lab) {
+        Lab existingLab = labRepository.findById(id).orElse(null);
+        if (existingLab == null) {
+            throw new IllegalArgumentException("Lab with this ID does not exist");
+        }
+        if (lab.getTitle() != null) existingLab.setTitle(lab.getTitle());
+        existingLab.setTeam(lab.isTeam());
+        if (lab.getEnvironment() != null) existingLab.setEnvironment(lab.getEnvironment());
+        existingLab.setUpdatedAt(java.time.LocalDateTime.now());
+        return labRepository.save(existingLab);
     }
 }

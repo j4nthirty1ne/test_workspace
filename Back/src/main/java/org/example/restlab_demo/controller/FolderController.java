@@ -6,6 +6,7 @@ import org.example.restlab_demo.service.FolderService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/folders")
@@ -14,7 +15,7 @@ public class FolderController {
     private final FolderService folderService;
 
     @GetMapping("/{id}")
-    public Folder getFolder(@PathVariable Long id) {
+    public Folder getFolder(@PathVariable UUID id) {
         return folderService.getFolder(id);
     }
 
@@ -29,12 +30,12 @@ public class FolderController {
     }
 
     @PutMapping("/{id}")
-    public Folder updateFolder(@PathVariable Long id, @RequestBody Folder folder) {
+    public Folder updateFolder(@PathVariable UUID id, @RequestBody Folder folder) {
         return folderService.updateFolder(id, folder);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteFolder(@PathVariable Long id) {
+    public void deleteFolder(@PathVariable UUID id) {
         folderService.deleteFolder(id);
     }
 }
