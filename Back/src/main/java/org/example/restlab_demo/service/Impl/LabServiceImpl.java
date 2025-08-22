@@ -1,28 +1,39 @@
 package org.example.restlab_demo.service.Impl;
+import java.util.List;
+import java.util.UUID;
 
 import lombok.RequiredArgsConstructor;
 import org.example.restlab_demo.domain.Collection;
+import org.example.restlab_demo.service.CollectionService;
 import org.example.restlab_demo.domain.Lab;
 import org.example.restlab_demo.repository.LabRepository;
 import org.example.restlab_demo.repository.UserRepository;
 import org.example.restlab_demo.service.LabService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class LabServiceImpl implements LabService {
+    @Override
+    public List<Lab> getLabsByUserId(UUID userId) {
+        return labRepository.findByUser_Id(userId);
+    }
 
     private final LabRepository labRepository;
     private final UserRepository userRepository;
+    private final CollectionService collectionService;
 
     @Override
-    public List<Lab> getAllLabs() {
-        return labRepository.findAll();
+    public Page<Lab> getAllLabs(Pageable pageable) {
+        return labRepository.findAll(pageable);
     }
     // This method retrieves all labs from the database using the LabRepository.
+    @Transactional
     public Lab createLab(Lab lab) {
         if (lab.getTitle() == null || lab.getTitle().isEmpty()) {
             throw new IllegalArgumentException("Lab title cannot be empty");
@@ -40,15 +51,12 @@ public class LabServiceImpl implements LabService {
         lab.setCreatedAt(java.time.LocalDateTime.now());
         lab.setUpdatedAt(java.time.LocalDateTime.now());
         Lab savedLab = labRepository.save(lab);
+        // Use CollectionService to create collection
         Collection collection = new Collection();
         collection.setLab(savedLab);
         collection.setTitle(savedLab.getTitle() + " Collection " + savedLab.getId());
         collection.setDescription("Auto-generated collection for lab " + savedLab.getTitle());
-        collection.setCreatedAt(java.time.LocalDateTime.now());
-        collection.setUpdatedAt(java.time.LocalDateTime.now());
-        collection.setDeleted(false);
-        savedLab.addCollection(collection);
-        labRepository.save(savedLab);
+        collectionService.createCollection(collection);
         return savedLab;
     }
 

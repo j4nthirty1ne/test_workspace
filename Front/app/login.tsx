@@ -1,23 +1,31 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [user, setUser] = useState<any>(null);
+  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    const res = await fetch(
-      `http://localhost:8080/api/v1/users/login?username=${username}&password=${password}`,
-      { method: "POST" }
-    );
+    const body = new URLSearchParams();
+    body.append("username", username);
+    body.append("password", password);
+    const res = await fetch("http://localhost:8081/api/v1/users/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    });
     if (res.ok) {
       const data = await res.json();
       if (data && data.id) {
-        setUser(data);
+  setUser(data);
+  localStorage.setItem("user", JSON.stringify(data));
+  router.push("/"); // Route to main page
       } else {
         setError("Invalid credentials");
       }
@@ -53,3 +61,4 @@ export default function LoginPage() {
     </div>
   );
 }
+   

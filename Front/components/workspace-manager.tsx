@@ -45,6 +45,9 @@ export function WorkspaceManager({
   onEditWorkspace,
   onDeleteWorkspace,
 }: WorkspaceManagerProps) {
+  if (!currentWorkspace) {
+    return <div className="p-4">No workspace selected.</div>;
+  }
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [newWorkspace, setNewWorkspace] = useState({
     name: "",
